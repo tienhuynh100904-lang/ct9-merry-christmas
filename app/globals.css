@@ -1,26 +1,230 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* Tokens from DESIGN.MD. */
+@theme {
+  --color-void: #000000;
+  --color-bone-white: #ffffff;
+  --color-electric-iris: #8052ff;
+  --color-saffron-spark: #ffb829;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --font-script: var(--font-dancing-script), cursive;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --text-nav-label: 14px;
+  --text-body: 18px;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --spacing-12: 12px;
+  --spacing-24: 24px;
+  --spacing-36: 36px;
+
+  --radius-button: 22.5px;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-void);
+  color: var(--color-bone-white);
+  font-family: var(--font-sans);
+}
+
+/* Behind all three frames. Sized to the largest viewport, so it still covers
+   the screen after a phone's address bar slides away. */
+.backdrop {
+  position: fixed;
+  inset: 0 0 auto;
+  height: 100vh;
+  height: 100lvh;
+  cursor: grab;
+  user-select: none; /* A drag turns the shape instead of selecting text. */
+}
+
+.backdrop:active {
+  cursor: grabbing;
+}
+
+.backdrop canvas {
+  display: block;
+}
+
+/* The page's only scrolling content. The frames stay in place while it passes
+   by, and its length sets how slowly the shapes change. */
+.track {
+  height: 980vh;
+}
+
+.frame {
+  position: fixed;
+  inset: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  max-width: 1280px;
+  height: 100vh;
+  height: 100svh;
+  margin: 0 auto;
+  padding: max(var(--spacing-12), env(safe-area-inset-top))
+    max(var(--spacing-24), env(safe-area-inset-right))
+    max(var(--spacing-36), env(safe-area-inset-bottom))
+    max(var(--spacing-24), env(safe-area-inset-left));
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Empty area the 3D camera fits the shape into. */
+.stage {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  font-size: var(--text-body);
+  font-weight: 200;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-24);
+  text-align: center;
+  font-size: min(clamp(32px, 18px + 4vw, 72px), 9.5vh);
+  opacity: 0;
+  transition: opacity 0.3s ease-out;
+}
+
+.frame[data-active="true"] .text {
+  opacity: 1;
+  transition: opacity 0.6s ease-out;
+}
+
+/* Fixed height, so the tree does not move when the wish replaces the quote. */
+.wish-slot {
+  min-height: calc(2.4em + 70px);
+}
+
+/* No negative tracking here: it would break the joins between the letters. The
+   line height leaves room for stacked Vietnamese diacritics. */
+.quote {
+  max-width: 1040px;
+  font-family: var(--font-script);
+  font-weight: 500;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.wish {
+  animation: wish-in 0.9s ease-out;
+}
+
+.scroll-hint {
+  font-size: var(--text-nav-label);
+  font-weight: 600;
+  letter-spacing: 0.025em;
+  text-transform: uppercase;
+}
+
+.wish-button {
+  padding: 14.4px 16px;
+  border-radius: var(--radius-button);
+  background: var(--color-electric-iris);
+  color: var(--color-bone-white);
+  font-size: var(--text-nav-label);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.025em;
+  text-transform: uppercase;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.2s ease-out;
+}
+
+.frame[data-active="true"] .wish-button {
+  pointer-events: auto;
+}
+
+.wish-button:hover {
+  transform: scale(1.05);
+}
+
+.wish-button:active {
+  transform: scale(0.97);
+}
+
+.wish-button:focus-visible {
+  outline: 2px solid var(--color-saffron-spark);
+  outline-offset: 4px;
+}
+
+/* The first quote waits for the shards to spread out. */
+.frame-opening[data-started="false"] .text > * {
+  opacity: 0;
+}
+
+.frame-opening[data-started="true"] .quote {
+  animation: wish-in 1.2s ease-out 1.6s backwards;
+}
+
+.frame-opening[data-started="true"] .scroll-hint {
+  animation: wish-in 1s ease-out 2.6s backwards;
+}
+
+@keyframes wish-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+/* Wide screens: text and shape sit side by side and swap places. */
+@media (min-width: 900px) and (min-height: 501px) {
+  .frame-side {
+    flex-direction: row;
+    align-items: stretch;
+    gap: var(--spacing-36);
+  }
+
+  .frame-side .text {
+    flex: 1;
+    align-items: flex-start;
+    text-align: left;
+    font-size: min(clamp(48px, 6.2vw, 92px), 13vh);
+  }
+
+  .frame-reverse {
+    flex-direction: row-reverse;
+  }
+}
+
+/* Phone held sideways: too short to stack, so every frame is side by side. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .frame {
+    flex-direction: row;
+    gap: var(--spacing-24);
+    padding-block: var(--spacing-12);
+  }
+
+  .frame-reverse {
+    flex-direction: row-reverse;
+  }
+
+  .text {
+    flex: 1;
+    font-size: 36px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wish,
+  .frame-opening[data-started="true"] .quote,
+  .frame-opening[data-started="true"] .scroll-hint {
+    animation: none;
+  }
+
+  .text,
+  .frame[data-active="true"] .text {
+    transition: none;
+  }
+
+  .wish-button {
+    transition: none;
+  }
 }
