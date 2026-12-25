@@ -2,16 +2,32 @@
 
 import { useEffect, useRef, useState } from "react";
 import { getFramePosition, useActiveFrame } from "../_lib/use-frame-scroll";
-import { QUOTES, WISHES } from "../_lib/wishes";
+import { MESSAGES, WISHES, type Message } from "../_lib/wishes";
 import type { TreeScene } from "../_lib/tree-scene";
+
+function MessageText({
+  message,
+  className = "",
+}: {
+  message: Message;
+  className?: string;
+}) {
+  return (
+    <div className={`message ${className}`}>
+      <h2 className="title">{message.title}</h2>
+      {message.lead && <p className="lead">{message.lead}</p>}
+      <p className="body">{message.body}</p>
+    </div>
+  );
+}
 
 export function ChristmasCard() {
   const backdropRef = useRef<HTMLDivElement>(null);
   const rootRef = useRef<HTMLElement>(null);
   // Kept in memory only: reloading the page starts over without a wish.
-  const [wish, setWish] = useState<string | null>(null);
+  const [wish, setWish] = useState<Message | null>(null);
   const [failed, setFailed] = useState(false);
-  // Lets the first quote in, timed to the opening of the 3D scene.
+  // Lets the first message in, timed to the opening of the 3D scene.
   const [started, setStarted] = useState(false);
 
   const active = useActiveFrame();
@@ -19,7 +35,7 @@ export function ChristmasCard() {
   useEffect(() => {
     let cancelled = false;
     let scene: TreeScene | null = null;
-    // On a slow connection, do not hold the quote back for the 3D scene.
+    // On a slow connection, do not hold the message back for the 3D scene.
     const fallback = setTimeout(() => setStarted(true), 3000);
 
     // three.js is large, so it loads after the page itself.
@@ -78,7 +94,7 @@ export function ChristmasCard() {
           {failed && <p>Trình duyệt này chưa hiển thị được hình 3D.</p>}
         </div>
         <div className="text">
-          <h2 className="quote">{QUOTES[0]}</h2>
+          <MessageText message={MESSAGES[0]} />
           <p className="scroll-hint">Cuộn xuống</p>
         </div>
       </section>
@@ -86,7 +102,7 @@ export function ChristmasCard() {
       <section className="frame frame-side" data-active={active === 1}>
         <div className="stage" />
         <div className="text">
-          <h2 className="quote">{QUOTES[1]}</h2>
+          <MessageText message={MESSAGES[1]} />
         </div>
       </section>
 
@@ -95,7 +111,7 @@ export function ChristmasCard() {
         <div className="text wish-slot" aria-live="polite">
           {wish === null ? (
             <>
-              <h2 className="quote">{QUOTES[2]}</h2>
+              <MessageText message={MESSAGES[2]} />
               <button
                 type="button"
                 className="wish-button"
@@ -111,7 +127,7 @@ export function ChristmasCard() {
               </button>
             </>
           ) : (
-            <p className="quote wish">{wish}</p>
+            <MessageText message={wish} className="wish" />
           )}
         </div>
       </section>

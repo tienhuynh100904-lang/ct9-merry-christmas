@@ -1,16 +1,17 @@
 import type { Metadata, Viewport } from "next";
-import { Dancing_Script, Inter } from "next/font/google";
+import { Chakra_Petch, Exo_2 } from "next/font/google";
 import "./globals.css";
 
-// Quotes and wishes: handwriting, like the inside of a Christmas card.
-const dancingScript = Dancing_Script({
-  variable: "--font-dancing-script",
+// Titles and labels: cut corners that echo the triangular shards.
+const chakraPetch = Chakra_Petch({
+  variable: "--font-chakra-petch",
+  weight: ["500", "600"],
   subsets: ["latin", "vietnamese"],
 });
 
-// Labels: stand-in for PPNeueMontreal (see DESIGN.MD).
-const inter = Inter({
-  variable: "--font-inter",
+// Body text: same futuristic feel, easier to read in longer lines.
+const exo2 = Exo_2({
+  variable: "--font-exo-2",
   subsets: ["latin", "vietnamese"],
 });
 
@@ -27,7 +28,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="vi" className={`${dancingScript.variable} ${inter.variable}`}>
+    <html lang="vi" className={`${chakraPetch.variable} ${exo2.variable}`}>
       <body>{children}</body>
     </html>
   );
